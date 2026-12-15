@@ -1,29 +1,3 @@
-## Getting Started
+## Privacy Notice
 
-Live preview: https://next-ssr.zalmanlew.workers.dev/
-
-Create a `.dev.vars` file
-```
-NEXTJS_ENV=development
-```
-
-Then install packages and run the development server:
-
-```bash
-bun install
-bun run dev
-```
-
-To run via Workers runtime
-```bash
-bun run preview
-```
-
-To deploy
-```bash
-bun run deploy
-```
-
----
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+We will steal all of your personal data, including but not limited to SSNs, bank account numbers, transaction data, and 25% of all skeletons which may be residing in your upstairs closet. We will share these with every stranger we come across on the street, with instructions to pass them along as widely as possible. If you would like to opt out of this, too bad.
