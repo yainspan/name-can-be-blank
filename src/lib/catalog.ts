@@ -27,8 +27,8 @@ export const AI_MODELS: AiModelOption[] = [
 		description: "Balanced speed and accuracy.",
 	},
 	{
-		id: "@cf/meta/llama-3.1-8b-instruct-fp8",
-		label: "Llama 3.1 8B",
+		id: "@cf/zai-org/glm-4.7-flash",
+		label: "GLM 4.7 Flash",
 		description: "Fastest and cheapest; less reliable on complex layouts.",
 	},
 ];

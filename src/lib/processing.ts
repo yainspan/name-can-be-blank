@@ -112,12 +112,34 @@ async function toMarkdown(env: CloudflareEnv, row: SubmissionRow): Promise<strin
 
 async function runModel(env: CloudflareEnv, model: string, input: Record<string, unknown>): Promise<unknown> {
 	// Models are chosen at runtime from our catalog, so bypass the per-model input typing.
-	const out = (await withTimeout(
-		env.AI.run(model as keyof AiModels, input as never),
-		MODEL_TIMEOUT_MS,
-		"The AI model",
-	)) as unknown;
-	if (out && typeof out === "object" && "response" in out) return (out as { response: unknown }).response;
+	let out: unknown;
+	try {
+		out = await withTimeout(env.AI.run(model as keyof AiModels, input as never), MODEL_TIMEOUT_MS, "The AI model");
+	} catch (err) {
+		// A retired model fails the same way every time, so don't retry it.
+		const message = err instanceof Error ? err.message : String(err);
+		if (/\b5028\b|was deprecated/i.test(message)) {
+			throw new ExtractionError(`The model ${model} is no longer available. Choose another model and upload again.`);
+		}
+		throw err;
+	}
+	return modelReply(out);
+}
+
+/**
+ * Pulls the reply out of a Workers AI text-generation result. Older models return
+ * `{ response }`; newer ones return the OpenAI chat-completions shape.
+ */
+function modelReply(out: unknown): unknown {
+	if (!out || typeof out !== "object") throw new TransientError("The model returned no response.");
+	if ("response" in out && (out as { response: unknown }).response != null) {
+		return (out as { response: unknown }).response;
+	}
+	const choice = (out as { choices?: { message?: { content?: unknown }; finish_reason?: string }[] }).choices?.[0];
+	if (choice?.finish_reason === "length") {
+		throw new ExtractionError("The model's reply was cut off before it finished. Try a different model.");
+	}
+	if (choice?.message?.content != null) return choice.message.content;
 	throw new TransientError("The model returned no response.");
 }
 
