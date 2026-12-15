@@ -16,7 +16,7 @@
 		{
 			"binding": "DB",
 			"database_name": "statements",
-			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"database_id": "bf07da07-5f73-4a0c-a7ed-f06d398e5956",
 			"migrations_dir": "migrations"
 		}
 	],
