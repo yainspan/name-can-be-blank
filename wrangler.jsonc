@@ -2,7 +2,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "next-ssr",
 	"main": ".open-next/worker.js",
-	"compatibility_date": "2025-03-01",
+	"compatibility_date": "2026-12-14",
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
@@ -15,7 +15,7 @@
 		"enabled": true
 	},
 	"vars": {
-		"SAMPLE": "Zalman Lew",
-		"GITHUB_URL": "https://github.com/zalmanlew/next-ssr-workers"
+		"SAMPLE": "Yaakov Ainsapn",
+		"GITHUB_URL": "https://github.com/yainspan/name-can-be-blank"
 	}
 }

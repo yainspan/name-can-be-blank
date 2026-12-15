@@ -1,6 +1,7 @@
 import Image from "next/image";
 export const dynamic = "force-dynamic";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getGabagool } from "./api/gabagool";
 
 export default async function Home() {
   const { env, cf } = getCloudflareContext();
@@ -8,6 +9,7 @@ export default async function Home() {
   console.log(cf);
 
   let data = null;
+  let gabagool = null;
   let error = null;
 
   try {
@@ -25,6 +27,8 @@ export default async function Home() {
     }
 
     data = await res.json();
+
+    gabagool = await getGabagool();
   } catch (err) {
     error = err instanceof Error ? err.message : "Unknown error";
     data = { error: "Failed to fetch IP data" };
