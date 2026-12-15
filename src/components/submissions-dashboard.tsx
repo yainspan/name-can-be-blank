@@ -3,9 +3,10 @@
 import { AlertCircleIcon, FileTextIcon, Loader2Icon, UploadIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { DeleteSubmissionButton } from "@/components/delete-submission-button";
 import { StatementSummary } from "@/components/statement-summary";
 import { UploadDialog } from "@/components/upload-dialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -141,7 +142,7 @@ export function SubmissionsDashboard() {
 									</span>
 								</div>
 								{m.statements.map((s) => (
-									<StatementSummary key={s.id} statement={s} />
+									<StatementSummary key={s.id} statement={s} onDeleted={load} />
 								))}
 							</section>
 						))}
@@ -157,6 +158,13 @@ export function SubmissionsDashboard() {
 							<AlertCircleIcon />
 							<AlertTitle>Upload from {formatDateTime(s.createdAt)}</AlertTitle>
 							<AlertDescription>{s.errorMessage ?? "Processing failed."}</AlertDescription>
+							<AlertAction>
+								<DeleteSubmissionButton
+									submissionId={s.id}
+									label={`the upload from ${formatDateTime(s.createdAt)}`}
+									onDeleted={load}
+								/>
+							</AlertAction>
 						</Alert>
 					))}
 				</div>

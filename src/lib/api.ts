@@ -27,6 +27,9 @@ export const api = {
 		return request<UploadResponse>("/api/submissions", { method: "POST", body: form });
 	},
 
+	deleteSubmission: (id: string) =>
+		request<null>(`/api/submissions/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
 	getSettings: () => request<SettingsResponse>("/api/settings"),
 
 	saveSettings: (settings: Partial<Settings>) =>

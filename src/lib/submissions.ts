@@ -222,6 +222,43 @@ export async function markFailed(db: D1Database, id: string, message: string) {
 		.run();
 }
 
+export type DeleteResult = "deleted" | "not_found" | "in_progress";
+
+/**
+ * Deletes a finished (success or failed) submission and its data points.
+ * The stored file is removed too, unless another submission still uses it.
+ * Pending submissions can't be deleted, so this never races the queue consumer.
+ */
+export async function deleteSubmission(
+	db: D1Database,
+	files: R2Bucket,
+	id: string,
+): Promise<DeleteResult> {
+	const [, deleted] = await db.batch([
+		db
+			.prepare(
+				`DELETE FROM data_points WHERE submission_id = ?1
+				   AND EXISTS (SELECT 1 FROM submissions WHERE id = ?1 AND status IN (?2, ?3))`,
+			)
+			.bind(id, SubmissionStatus.Success, SubmissionStatus.Failed),
+		db
+			.prepare("DELETE FROM submissions WHERE id = ? AND status IN (?, ?) RETURNING file_hash")
+			.bind(id, SubmissionStatus.Success, SubmissionStatus.Failed),
+	]);
+	const row = deleted.results[0] as { file_hash: string } | undefined;
+	if (!row) {
+		const exists = await db.prepare("SELECT 1 FROM submissions WHERE id = ?").bind(id).first();
+		return exists ? "in_progress" : "not_found";
+	}
+
+	const stillUsed = await db
+		.prepare("SELECT 1 FROM submissions WHERE file_hash = ? LIMIT 1")
+		.bind(row.file_hash)
+		.first();
+	if (!stillUsed) await files.delete(fileKey(row.file_hash));
+	return "deleted";
+}
+
 export async function sha256Hex(data: ArrayBuffer): Promise<string> {
 	const digest = await crypto.subtle.digest("SHA-256", data);
 	return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
